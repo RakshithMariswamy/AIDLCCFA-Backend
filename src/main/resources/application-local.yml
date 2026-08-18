@@ -1,0 +1,25 @@
+# Local development and demo. Starts an in-process PostgreSQL; nothing to install.
+# Data is temporary and discarded on shutdown.
+server:
+  port: 5436
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+qpa:
+  local:
+    embedded-database: true
+    # 0 picks a free port; the API connects to it directly, so it need not be fixed.
+    database-port: 0
+  security:
+    cors:
+      allowed-origins: http://localhost:3436,http://127.0.0.1:3436
+
+logging:
+  level:
+    org.cfa.qpa: INFO
+    org.flywaydb: INFO

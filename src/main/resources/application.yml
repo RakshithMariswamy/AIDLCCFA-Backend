@@ -1,0 +1,80 @@
+spring:
+  application:
+    name: qpa-api
+
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/qpa}
+    username: ${DATABASE_USERNAME:qpa}
+    password: ${DATABASE_PASSWORD:}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 10000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Hibernate may check it but must never change it.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 100
+        order_inserts: true
+        order_updates: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+  servlet:
+    multipart:
+      # The stated weekly workbook is ~320 rows; 10 MB is generous for that shape and
+      # keeps an oversized upload from reaching the parser. Exact limit is TBC (OQ-13).
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    # Never leak a stack trace or internal message through the container's error page.
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+qpa:
+  security:
+    jwt:
+      # Injected from the deployment secret store. Never commit a value here.
+      secret: ${JWT_SECRET:}
+      lifetime: PT8H
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3436}
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"
+  level:
+    org.cfa.qpa: INFO
